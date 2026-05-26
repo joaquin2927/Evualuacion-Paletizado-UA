@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación – Palletizado UA Caja</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--blue:#185FA5;--blue-lt:#E6F1FB;--blue-dk:#0C447C;--green:#3B6D11;--green-lt:#EAF3DE;--red:#A32D2D;--red-lt:#FCEBEB;--gray-0:#F7F6F3;--gray-1:#EDECEA;--gray-2:#D3D1C7;--gray-3:#888780;--gray-4:#444441;--gray-5:#2C2C2A;--text:#1C1C1A;--muted:#5F5E5A;--border:rgba(0,0,0,0.1);--radius:10px;--radius-sm:6px}
+  body{font-family:'DM Sans',sans-serif;background:var(--gray-0);color:var(--text);min-height:100vh}
+  .page-header{background:white;border-bottom:1px solid var(--border);padding:2rem 2.5rem}
+  .header-eyebrow{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--gray-3);text-transform:uppercase;margin-bottom:8px}
+  .header-title{font-size:24px;font-weight:600;color:var(--text);margin-bottom:4px}
+  .header-sub{font-size:14px;color:var(--muted)}
+  .main{max-width:780px;margin:2rem auto;padding:0 1.5rem 4rem}
+  .datos-card{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.4rem;margin-bottom:2rem}
+  .datos-title{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.8rem}
+  .datos-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dato-field{display:flex;flex-direction:column;gap:4px}
+  .dato-label{font-size:12px;font-weight:500;color:var(--muted)}
+  .dato-input{font-family:'DM Sans',sans-serif;font-size:14px;background:var(--gray-0);border:1px solid var(--gray-2);border-radius:var(--radius-sm);padding:8px 11px;outline:none;transition:border-color .15s}
+  .dato-input:focus{border-color:var(--blue);background:white}
+  #score-wrap{display:none}
+  .score-bar{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:.9rem 1.2rem;display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap}
+  .score-bar-label{font-size:13px;color:var(--muted);flex:1}
+  .score-pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px}
+  .pill-total{background:var(--gray-1);color:var(--gray-4)}.pill-correct{background:var(--green-lt);color:var(--green)}.pill-wrong{background:var(--red-lt);color:var(--red)}.pill-pct{background:var(--blue-lt);color:var(--blue-dk)}
+  .block{margin-bottom:2rem}
+  .block-header{display:flex;align-items:center;gap:10px;margin-bottom:.8rem}
+  .block-num{width:28px;height:28px;border-radius:50%;background:var(--gray-5);color:white;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .block-title{font-size:14px;font-weight:600;color:var(--text)}
+  .block-line{flex:1;height:1px;background:var(--border)}
+  .q-card{background:white;border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.2rem;margin-bottom:10px}
+  .q-top{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+  .q-idx{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--muted);background:var(--gray-1);border-radius:var(--radius-sm);padding:2px 7px;white-space:nowrap;margin-top:2px}
+  .q-text{font-size:14px;color:var(--text);line-height:1.5;font-weight:500}
+  .q-img{margin:8px 0 12px;border-radius:var(--radius-sm);border:1px solid var(--border);overflow:hidden;background:#F0EDE8}
+  .q-img svg{display:block;width:100%}
+  .options{display:flex;flex-direction:column;gap:6px}
+  .opt{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:background .12s,border-color .12s;user-select:none}
+  .opt:hover{background:var(--gray-0);border-color:var(--gray-2)}
+  .opt.selected-opt{background:var(--blue-lt);border-color:var(--blue)}
+  .opt.selected-opt .opt-letter{background:var(--blue);border-color:var(--blue);color:white}
+  .opt input[type=radio]{display:none}
+  .opt-letter{width:20px;height:20px;border-radius:50%;border:1px solid var(--gray-2);font-size:10px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .12s}
+  .opt-text{font-size:13px;color:var(--text);line-height:1.4}
+  .opt.picked-correct{background:var(--green-lt);border-color:#97C459}.opt.picked-correct .opt-letter{background:var(--green);border-color:var(--green);color:white}
+  .opt.wrong{background:var(--red-lt);border-color:#F09595}.opt.wrong .opt-letter{background:var(--red);border-color:var(--red);color:white}
+  .feedback{margin-top:10px;font-size:12.5px;line-height:1.5;padding:8px 11px;border-radius:var(--radius-sm);display:none}
+  .feedback.show{display:block}.feedback.ok{background:#C0DD97;color:#27500A}.feedback.fail{background:#F7C1C1;color:#791F1F}
+  .page-break{border:none;border-top:1px dashed var(--gray-2);margin:1.5rem 0}
+  .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:2rem;flex-wrap:wrap}
+  .btn{padding:10px 22px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:white;color:var(--text);transition:background .12s}
+  .btn:hover{background:var(--gray-1)}.btn.primary{background:var(--gray-5);color:white;border-color:var(--gray-5)}.btn.primary:hover{background:var(--gray-4)}.btn.danger{background:var(--red-lt);color:var(--red);border-color:#F09595}
+  #results-panel{display:none;background:white;border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-top:2rem;text-align:center}
+  .res-score{font-size:26px;font-weight:600;margin-bottom:4px}.res-name{font-size:14px;color:var(--muted);margin-bottom:4px}.res-msg{font-size:14px;color:var(--muted);line-height:1.5;max-width:400px;margin:0 auto 1.5rem}
+  .res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:0 auto}
+  .res-card{background:var(--gray-0);border-radius:var(--radius-sm);padding:12px}.res-val{font-size:22px;font-weight:600;margin-bottom:2px}.res-lbl{font-size:11px;color:var(--muted)}
+  .res-ok .res-val{color:var(--green)}.res-fail .res-val{color:var(--red)}.res-pct .res-val{color:var(--blue)}
+  @media(max-width:580px){.page-header{padding:1.5rem}.main{padding:0 1rem 3rem}.datos-grid{grid-template-columns:1fr}}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  document.querySelectorAll(".opt").forEach(function(opt){
+    opt.addEventListener("click",function(){
+      var radio=this.querySelector("input[type=radio]");
+      if(radio){
+        radio.checked=true;
+        var name=radio.getAttribute("name");
+        document.querySelectorAll("input[name='"+name+"']").forEach(function(r){
+          r.closest(".opt").classList.remove("selected-opt");
+        });
+        this.classList.add("selected-opt");
+      }
+    });
+  });
+});
+</script>
+</head>
+<body>
+<header class="page-header">
+  <div class="header-eyebrow">Evaluación de polivalencia</div>
+  <div class="header-title">Palletizado UA Caja</div>
+  <div class="header-sub">Instructivo IT-APT-08-V03</div>
+</header>
+<main class="main">
+  <div class="datos-card">
+    <div class="datos-title">Datos del evaluado</div>
+    <div class="datos-grid">
+      <div class="dato-field"><label class="dato-label" for="inp-nombre">Nombre completo</label><input class="dato-input" id="inp-nombre" type="text" placeholder="Ingrese su nombre completo" autocomplete="off"></div>
+      <div class="dato-field"><label class="dato-label" for="inp-cedula">Número de cédula</label><input class="dato-input" id="inp-cedula" type="text" placeholder="Ingrese su número de cédula" autocomplete="off"></div>
+    </div>
+  </div>
+  <div id="score-wrap">
+    <div class="score-bar">
+      <div class="score-bar-label">Resultado de la evaluación</div>
+      <div class="score-pills">
+        <span class="pill pill-total" id="r-total">— preguntas</span>
+        <span class="pill pill-correct" id="r-correct">— correctas</span>
+        <span class="pill pill-wrong" id="r-wrong">— incorrectas</span>
+        <span class="pill pill-pct" id="r-pct">—%</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" data-block="1">
+    <div class="block-header"><div class="block-num">1</div><div class="block-title">Inicio del proceso y ruta en el sistema</div><div class="block-line"></div></div>
+
+    <div class="q-card" data-q="1" data-correct="c">
+      <div class="q-top"><span class="q-idx">P 01</span>
+        <div class="q-text">¿Cuál es la ruta correcta en el menú SAP para iniciar el proceso de palletizado UA Caja?</div>
+      </div>
+      <div class="q-img">
+        <svg viewBox="0 0 420 130" xmlns="http://www.w3.org/2000/svg">
+          <rect width="420" height="130" fill="#E8E4DE"/>
+          <rect x="15" y="10" width="185" height="110" rx="3" fill="#D8D4CE" stroke="#BBA" stroke-width="0.8"/>
+          <rect x="15" y="10" width="185" height="14" rx="3" fill="#C0B8B0"/>
+          <text x="107" y="22" font-size="8" text-anchor="middle" font-family="monospace" fill="#555">Menú Principal</text>
+          <rect x="23" y="28" width="169" height="13" rx="2" fill="#185FA5"/>
+          <text x="107" y="37" font-size="8" text-anchor="middle" font-family="monospace" fill="white">1.Proceso EM  ›  ←</text>
+          <rect x="23" y="44" width="169" height="13" rx="2" fill="#F0EDE8"/>
+          <text x="107" y="53" font-size="8" text-anchor="middle" font-family="monospace" fill="#444">2.Proceso SM</text>
+          <rect x="23" y="60" width="169" height="13" rx="2" fill="#F0EDE8"/>
+          <text x="107" y="69" font-size="8" text-anchor="middle" font-family="monospace" fill="#444">3.Traslado</text>
+          <text x="208" y="70" font-size="14" fill="#C8873A">→</text>
+          <rect x="220" y="10" width="185" height="110" rx="3" fill="#D8D4CE" stroke="#BBA" stroke-width="0.8"/>
+          <rect x="220" y="10" width="185" height="14" rx="3" fill="#C0B8B0"/>
+          <text x="312" y="22" font-size="8" text-anchor="middle" font-family="monospace" fill="#555">Proceso EM</text>
+          <rect x="228" y="28" width="169" height="13" rx="2" fill="#F0EDE8"/>
+          <text x="312" y="37" font-size="8" text-anchor="middle" font-family="monospace" fill="#444">1.Entrada Cajas</text>
+          <rect x="228" y="44" width="169" height="13" rx="2" fill="#185FA5"/>
+          <text x="312" y="53" font-size="8" text-anchor="middle" font-family="monospace" fill="white">2.Embalar Cajas  ←</text>
+          <rect x="228" y="60" width="169" height="13" rx="2" fill="#F0EDE8"/>
+          <text x="312" y="69" font-size="8" text-anchor="middle" font-family="monospace" fill="#444">3.Entrada Maquilas</text>
+        </svg>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q1" value="a"><span class="opt-letter">A</span><span class="opt-text">Proceso SM → Almacenamiento.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="b"><span class="opt-letter">B</span><span class="opt-text">Proceso EM → Entrada Cajas.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="c"><span class="opt-letter">C</span><span class="opt-text">Proceso EM → Embalar Cajas.</span></label>
+        <label class="opt"><input type="radio" name="q1" value="d"><span class="opt-letter">D</span><span class="opt-text">Traslado → Traslado UA.</span></label>
+      </div>
+      <div class="feedback">Para iniciar el palletizado se debe ir a Proceso EM (Entrada de mercancía) y seleccionar la opción Embalar Cajas, que convierte las UA caja a pallet para almacenar en MAIN.</div>
+    </div>
+
+    <div class="q-card" data-q="2" data-correct="b">
+      <div class="q-top"><span class="q-idx">P 02</span>
+        <div class="q-text">Al escanear cada caja individual, ¿qué debe verificar el operario en pantalla y qué tecla usa para continuar con la siguiente caja?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q2" value="a"><span class="opt-letter">A</span><span class="opt-text">Que el producto sea correcto; presiona F4 Cerrar.</span></label>
+        <label class="opt"><input type="radio" name="q2" value="b"><span class="opt-letter">B</span><span class="opt-text">Que la información cargue abajo y el contador UA Caja Total aumente; presiona Enter o F1 Grabar.</span></label>
+        <label class="opt"><input type="radio" name="q2" value="c"><span class="opt-letter">C</span><span class="opt-text">Que el UA Pallet cambie de número; presiona F3 Atrás.</span></label>
+        <label class="opt"><input type="radio" name="q2" value="d"><span class="opt-letter">D</span><span class="opt-text">Que aparezca el mensaje de OT creada; presiona F2 Reinic.</span></label>
+      </div>
+      <div class="feedback">Cada vez que se escanea una caja se debe verificar que la información cargue en la parte inferior y que el contador UA Caja Total aumente. Se presiona Enter o F1 Grabar para continuar con la siguiente caja.</div>
+    </div>
+  </section>
+
+  <hr class="page-break">
+
+  <section class="block" data-block="2">
+    <div class="block-header"><div class="block-num">2</div><div class="block-title">Cierre del proceso y mensajes de error</div><div class="block-line"></div></div>
+
+    <div class="q-card" data-q="3" data-correct="a">
+      <div class="q-top"><span class="q-idx">P 03</span>
+        <div class="q-text">Al terminar de escanear todas las cajas, ¿qué debe verificar antes de cerrar y cómo procede?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q3" value="a"><span class="opt-letter">A</span><span class="opt-text">Confirmar que el total de cajas en pantalla coincida con el conteo físico; luego presionar F4 Cerrar.</span></label>
+        <label class="opt"><input type="radio" name="q3" value="b"><span class="opt-letter">B</span><span class="opt-text">Verificar que el UA Pallet esté en su ubicación correcta; luego presionar F1 Grabar.</span></label>
+        <label class="opt"><input type="radio" name="q3" value="c"><span class="opt-letter">C</span><span class="opt-text">Imprimir el resumen antes de cerrar; luego presionar F3 Atrás.</span></label>
+        <label class="opt"><input type="radio" name="q3" value="d"><span class="opt-letter">D</span><span class="opt-text">Llamar al jefe para verificar el conteo; luego presionar Enter.</span></label>
+      </div>
+      <div class="feedback">Antes de cerrar se debe confirmar que el total de cajas en pantalla coincida con el conteo físico. Una vez verificado se presiona F4 Cerrar para finalizar el proceso.</div>
+    </div>
+
+    <div class="q-card" data-q="4" data-correct="d">
+      <div class="q-top"><span class="q-idx">P 04</span>
+        <div class="q-text">¿Qué indica el mensaje "UA-Pallet ya existe" y qué debe hacer el operario?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q4" value="a"><span class="opt-letter">A</span><span class="opt-text">Que el pallet fue creado correctamente y puede continuar.</span></label>
+        <label class="opt"><input type="radio" name="q4" value="b"><span class="opt-letter">B</span><span class="opt-text">Que el sistema tiene un error técnico y hay que reiniciarlo.</span></label>
+        <label class="opt"><input type="radio" name="q4" value="c"><span class="opt-letter">C</span><span class="opt-text">Que la caja scaneada no corresponde al tipo de almacén.</span></label>
+        <label class="opt"><input type="radio" name="q4" value="d"><span class="opt-letter">D</span><span class="opt-text">Que el UA Pallet ya está armado o está repetido. Debe seleccionar Atrás para regresar y verificar.</span></label>
+      </div>
+      <div class="feedback">El mensaje "UA-Pallet ya existe" indica que el UA Pallet que se está usando ya está armado o está repetido. Se debe seleccionar F3 Atrás para regresar y verificar el número de pallet.</div>
+    </div>
+  </section>
+
+  <hr class="page-break">
+
+  <section class="block" data-block="3">
+    <div class="block-header"><div class="block-num">3</div><div class="block-title">Confirmación final del proceso</div><div class="block-line"></div></div>
+
+    <div class="q-card" data-q="5" data-correct="c">
+      <div class="q-top"><span class="q-idx">P 05</span>
+        <div class="q-text">¿Para qué cajas aplica el proceso de convertir de UA caja a pallet?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q5" value="a"><span class="opt-letter">A</span><span class="opt-text">Para todas las cajas del almacén sin excepción.</span></label>
+        <label class="opt"><input type="radio" name="q5" value="b"><span class="opt-letter">B</span><span class="opt-text">Solo para cajas de ropa y joyería.</span></label>
+        <label class="opt"><input type="radio" name="q5" value="c"><span class="opt-letter">C</span><span class="opt-text">Para las cajas en el almacén de tránsito 801 – Z03-Z04-Z05 provenientes de entradas o devolución de PCK.</span></label>
+        <label class="opt"><input type="radio" name="q5" value="d"><span class="opt-letter">D</span><span class="opt-text">Solo para cajas provenientes de proveedores externos.</span></label>
+      </div>
+      <div class="feedback">El proceso aplica para las cajas que se encuentren en el almacén de tránsito 801 – Z03-Z04-Z05 provenientes de entradas o devolución de PCK.</div>
+    </div>
+
+    <div class="q-card" data-q="6" data-correct="b">
+      <div class="q-top"><span class="q-idx">P 06</span>
+        <div class="q-text">¿Qué condición debe cumplir el UA Pallet antes de iniciar el proceso de escaneo?</div>
+      </div>
+      <div class="options">
+        <label class="opt"><input type="radio" name="q6" value="a"><span class="opt-letter">A</span><span class="opt-text">Debe ser creado manualmente en el sistema SAP.</span></label>
+        <label class="opt"><input type="radio" name="q6" value="b"><span class="opt-letter">B</span><span class="opt-text">Debe estar previamente impreso.</span></label>
+        <label class="opt"><input type="radio" name="q6" value="c"><span class="opt-letter">C</span><span class="opt-text">Debe estar vacío y sin número asignado.</span></label>
+        <label class="opt"><input type="radio" name="q6" value="d"><span class="opt-letter">D</span><span class="opt-text">Debe ser autorizado por el jefe de almacén.</span></label>
+      </div>
+      <div class="feedback">El UA Pallet asignado debe estar previamente impreso antes de iniciar el proceso de escaneo y palletizado.</div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="btn danger" onclick="resetQuiz()">Reiniciar</button>
+    <button class="btn primary" onclick="submitQuiz()">Enviar evaluación</button>
+  </div>
+  <div id="results-panel">
+    <div class="res-score" id="res-score-txt"></div>
+    <div class="res-name" id="res-name-txt"></div>
+    <div class="res-msg" id="res-msg-txt"></div>
+    <div class="res-grid">
+      <div class="res-card res-ok"><div class="res-val" id="res-ok-n">—</div><div class="res-lbl">Correctas</div></div>
+      <div class="res-card res-fail"><div class="res-val" id="res-fail-n">—</div><div class="res-lbl">Incorrectas</div></div>
+      <div class="res-card res-pct"><div class="res-val" id="res-pct-n">—</div><div class="res-lbl">Calificación</div></div>
+    </div>
+  </div>
+</main>
+<script>
+const TOTAL=6;
+function submitQuiz(){
+  const nombre=document.getElementById('inp-nombre').value.trim();const cedula=document.getElementById('inp-cedula').value.trim();
+  if(!nombre||!cedula){alert('Por favor ingrese su nombre completo y número de cédula antes de enviar.');return;}
+  let correct=0,wrong=0;
+  document.querySelectorAll('.q-card').forEach(card=>{const qNum=card.dataset.q,correctV=card.dataset.correct;const picked=card.querySelector(`input[name="q${qNum}"]:checked`);const feedback=card.querySelector('.feedback');card.querySelectorAll('.opt').forEach(o=>{o.classList.remove('picked-correct','wrong');o.style.pointerEvents='none';});if(picked){const po=picked.closest('.opt');if(picked.value===correctV){po.classList.add('picked-correct');correct++;feedback.classList.add('show','ok');feedback.classList.remove('fail');}else{po.classList.add('wrong');wrong++;feedback.classList.add('show','fail');feedback.classList.remove('ok');card.querySelectorAll('.opt').forEach(o=>{if(o.querySelector('input').value===correctV)o.classList.add('picked-correct');});}}else{wrong++;feedback.classList.add('show','fail');feedback.classList.remove('ok');card.querySelectorAll('.opt').forEach(o=>{if(o.querySelector('input').value===correctV)o.classList.add('picked-correct');});}});
+  const pct=Math.round((correct/TOTAL)*100);
+  document.getElementById('r-total').textContent=TOTAL+' preguntas';document.getElementById('r-correct').textContent=correct+' correctas';document.getElementById('r-wrong').textContent=wrong+' incorrectas';document.getElementById('r-pct').textContent=pct+'%';document.getElementById('score-wrap').style.display='block';
+  document.getElementById('res-score-txt').textContent=pct+'%  —  '+(pct>=70?'✓ APROBADO':'✗ NO APROBADO');document.getElementById('res-name-txt').textContent=nombre+' · C.C. '+cedula;document.getElementById('res-msg-txt').textContent=pct>=70?'Ha superado la evaluación. ¡Buen trabajo!':'No alcanzó el puntaje mínimo (70%). Repase el instructivo IT-APT-08-V03.';
+  document.getElementById('res-ok-n').textContent=correct;document.getElementById('res-fail-n').textContent=wrong;document.getElementById('res-pct-n').textContent=pct+'%';document.getElementById('results-panel').style.display='block';document.getElementById('results-panel').scrollIntoView({behavior:'smooth'});
+  document.getElementById('inp-nombre').readOnly=true;document.getElementById('inp-cedula').readOnly=true;
+  const answers={};for(let i=1;i<=TOTAL;i++){const p=document.querySelector(`input[name="q${i}"]:checked`);answers['P'+String(i).padStart(2,'0')]=p?p.value.toUpperCase():'—';}
+  fetch('https://formspree.io/f/xojbdjgg',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({nombre,cedula,evaluacion:'Palletizado UA Caja',correctas:correct,incorrectas:wrong,calificacion:pct+'%',resultado:pct>=70?'APROBADO':'NO APROBADO',fecha:new Date().toLocaleString('es-CO',{timeZone:'America/Bogota'}),...answers})}).catch(err=>console.error(err));
+}
+function resetQuiz(){if(!confirm('¿Desea reiniciar la evaluación?'))return;document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);document.querySelectorAll('.opt').forEach(o=>{o.classList.remove('picked-correct','wrong');o.style.pointerEvents='';});document.querySelectorAll('.feedback').forEach(f=>f.classList.remove('show','ok','fail'));document.getElementById('score-wrap').style.display='none';document.getElementById('results-panel').style.display='none';document.getElementById('inp-nombre').readOnly=false;document.getElementById('inp-cedula').readOnly=false;document.getElementById('inp-nombre').value='';document.getElementById('inp-cedula').value='';window.scrollTo({top:0,behavior:'smooth'});}
+</script>
+</body>
+</html>
